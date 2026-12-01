@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>菜單｜早安廚房</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="header"></div><main><section class="wrap page"><h1 class="page-title">早安街區</h1><p class="sub">點一間店開始點餐，小車會帶你過去；也可以切換成文字清單。</p>
+
+<div id="city-view">
+  <div class="city-bar">
+    <select id="light-sel" aria-label="光線"></select>
+    <button class="btn light sm" id="btn-pause">❚❚ 暫停動畫</button>
+    <button class="btn light sm" id="btn-reduce" aria-pressed="false">減少動態：關</button>
+    <button class="btn light sm" id="btn-list">☰ 文字清單</button>
+  </div>
+  <div class="city-stage" id="city-stage">
+    <div class="zoom-box"><button id="z-in" aria-label="放大">＋</button><button id="z-out" aria-label="縮小">－</button><button id="z-reset" aria-label="回全景" title="回全景">⌂</button></div>
+    <a class="stage-cart" id="stage-cart" href="cart.html">🛒 <b id="sc-n">0</b> 件　<b id="sc-t">$0</b></a>
+    <aside class="city-panel" id="city-panel" aria-live="polite">
+      <div class="panel-head" id="panel-head"></div>
+      <div class="panel-body" id="panel-body"></div>
+      <div class="panel-foot" id="panel-foot"></div>
+    </aside>
+  </div>
+  <p class="muted" style="margin:10px 2px 0">拖曳移動、滾輪或雙指縮放。點店面名稱或建築即可點餐。</p>
+</div>
+
+<div id="list-view" hidden>
+  <div class="tools"><input id="search" class="search" placeholder="搜尋餐點名稱…"><a class="btn light" href="cart.html">查看購物車</a><button class="btn light" onclick="cityUI.toList(false)">🗺 街區地圖</button></div>
+  <div id="tabs" class="tabs"></div><div id="menu-grid" class="grid"></div>
+</div>
+</section></main><div id="footer"></div><div id="toast" class="toast" role="status"></div>
+<script src="assets/app.js"></script><script src="assets/city.js"></script><script src="assets/city-ui.js"></script></body></html>
