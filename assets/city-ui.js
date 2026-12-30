@@ -13,14 +13,18 @@ const cityUI = (function () {
     const c = CATS.find(c => c.id === id);
     return { name: c.shop, icon: c.icon, sub: GROUPS[c.group].name, color: GROUPS[c.group].color };
   }
+  /* 手機：選餐窗口是貼底的抽屜（高度見 style.css 的 --sheet-h）；地圖只在抽屜上方剩下的那塊對焦 */
+  const sheetH = () => Math.min(window.innerHeight * .66, 540);
+  const topbarH = () => { const t = $('.topbar'); return t ? t.offsetHeight : 0; };
   function focusRect() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!panel.classList.contains('open')) return { x: 0, y: 0, w, h };
-    return isMobile() ? { x: 0, y: 0, w, h: h * .44 } : { x: 0, y: 0, w: w - 410, h };
+    if (isMobile()) return { x: 0, y: 0, w, h: Math.max(150, Math.min(h, window.innerHeight - sheetH() - topbarH() - 8)) };
+    return { x: 0, y: 0, w: w - 410, h };
   }
-  const miniCard = x => `<div class="mini-card"><img src="${x.img}" alt="${x.name}"><div><h4>${x.name}</h4><p>${x.desc}</p><span class="price">${money(x.price)}</span></div><button class="add" onclick="add(${x.id})" aria-label="加入${x.name}">＋</button></div>`;
+  const miniCard = x => `<div class="mini-card"><img src="${x.img}" alt="${x.name}"><div><h3>${x.name}</h3><p>${x.desc}</p><span class="price">${money(x.price)}</span></div><button class="add" onclick="add(${x.id})" aria-label="加入${x.name}">＋</button></div>`;
   function bodyHtml(id) {
-    if (id === PLAZA.id) return `<p class="panel-hint">滑過或點一個套餐，組成它的店面會在地圖上亮起並出現光帶。</p>${COMBOS.map(c => comboCard(c, { hover: true })).join('')}`;
+    if (id === PLAZA.id) return `<p class="panel-hint">滑過或點一個套餐，組成它的店面會在地圖上亮起並出現光帶。</p>${COMBOS.map(c => comboCard(c, { hover: true, scope: 'p' })).join('')}`;
     if (id === CHECKOUT.id) {
       const vs = views();
       return vs.length
@@ -35,7 +39,7 @@ const cityUI = (function () {
   function render() {
     if (!active) return;
     const f = infoOf(active), st = body.scrollTop;
-    head.innerHTML = `<span class="ph-icon" style="background:${f.color}">${f.icon}</span><div><h3>${f.name}</h3><small>${f.sub}</small></div><button class="ph-x" onclick="cityUI.close()" aria-label="關閉">✕</button>`;
+    head.innerHTML = `<span class="ph-icon" style="background:${f.color}">${f.icon}</span><div><h2>${f.name}</h2><small>${f.sub}</small></div><button class="ph-x" onclick="cityUI.close()" aria-label="關閉">✕</button>`;
     body.innerHTML = bodyHtml(active); body.scrollTop = st;
     $('#panel-foot').innerHTML = footHtml();
   }
@@ -45,10 +49,15 @@ const cityUI = (function () {
     panel.classList.add('open'); stage.classList.add('has-panel');
     document.body.classList.toggle('panel-open', isMobile());
     render(); body.scrollTop = 0;
+    /* 讓整個地圖區域落在視窗內，窗口底部的「結帳」才不會被切掉 */
+    if (isMobile()) window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY - topbarH() - 4 });
+    else stage.scrollIntoView({ block: 'nearest' });
     map.highlight([]); map.select(id);
+    document.querySelectorAll('#shop-chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'));
   }
   function close() {
     active = null; panel.classList.remove('open'); stage.classList.remove('has-panel');
+    document.querySelectorAll('#shop-chips button').forEach(b => b.setAttribute('aria-pressed', 'false'));
     document.body.classList.remove('panel-open');
     map.highlight([]); map.select(null);
   }
@@ -68,6 +77,13 @@ const cityUI = (function () {
   }
   function init() {
     stage = $('#city-stage'); panel = $('#city-panel'); body = $('#panel-body'); head = $('#panel-head');
+    /* 快速前往：給鍵盤與手機用的店面按鈕（畫布本身不能用 Tab 操作） */
+    const chips = $('#shop-chips');
+    if (chips) {
+      chips.innerHTML = [...CATS.map(c => [c.id, c.icon, c.shop]), [PLAZA.id, PLAZA.icon, PLAZA.shop], [CHECKOUT.id, CHECKOUT.icon, CHECKOUT.shop]]
+        .map(([id, icon, name]) => `<button type="button" class="chip-btn" data-id="${esc(id)}" aria-pressed="false">${icon} ${esc(name)}</button>`).join('');
+      chips.onclick = e => { const b = e.target.closest('button'); if (b) select(b.dataset.id); };
+    }
     const sel = $('#light-sel');
     sel.innerHTML = `<option value="auto">光線：跟隨臺灣時間</option>` + Object.entries(CityMap.LIGHTS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
     sel.value = store.get('bk_light') || 'auto';
@@ -89,6 +105,6 @@ const cityUI = (function () {
     if (q.get('view') === 'list') toList(false);
     else if (q.get('shop')) { const id = q.get('shop'); if (CATS.some(c => c.id === id) || id === PLAZA.id || id === CHECKOUT.id) setTimeout(() => select(id), 60); }
   }
-  document.addEventListener('DOMContentLoaded', init);
-  return { select, close, toList, afterAdd(id) { lastAdded = id; if (active && active !== PLAZA.id && active !== CHECKOUT.id) render(); } };
+  onAppReady(init);
+  return { _map: () => map, select, close, toList, afterAdd(id) { lastAdded = id; if (active && active !== PLAZA.id && active !== CHECKOUT.id) render(); } };
 })();

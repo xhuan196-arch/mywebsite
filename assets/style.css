@@ -67,3 +67,71 @@
 @keyframes o-walk{0%{transform:translateX(0)}100%{transform:translateX(170px)}}
 #order-scene.paused *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){#order-scene *{animation:none!important}#order-scene .ticket{opacity:1}}
+
+/* ===== 2026-12 修版：對比、版面、後端新增的元件 ===== */
+:root{--orange:#a85a10;--muted:#56665b}
+.step{color:#66736a}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:#fff;color:var(--dark);padding:10px 16px;border-radius:10px;font-weight:800;box-shadow:var(--shadow);transition:top .15s}
+.skip:focus{top:10px}
+:focus-visible{outline:3px solid var(--dark);outline-offset:2px}
+.ph{margin:0 0 7px;color:var(--dark);font-size:1.17em}
+.row-title{margin:0 0 2px;color:var(--dark);font-size:1.05em}
+.qty button{width:40px;height:40px;border-radius:10px;font-size:18px}
+.order-no{margin:0;font-size:1.5em;font-weight:900;color:var(--dark);letter-spacing:.04em}
+.form-msg{min-height:1.4em;margin:6px 0;color:#a32d1f;font-weight:700}
+.boot-error{margin:18px auto;max-width:880px;padding:16px 18px;border-radius:14px;background:#fff1d6;border:1px solid #e8c27a;color:#5a3d0a;line-height:1.7}
+.boot-error code{background:#fff;padding:1px 6px;border-radius:6px}
+.co-items{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.co-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0}
+.co-row small{display:block;font-weight:400;line-height:1.5}
+.acct-orders{display:grid;gap:12px;margin-top:16px}
+.acct-card{display:grid;gap:4px;padding:16px 18px;border-radius:16px;background:#fff;box-shadow:var(--shadow);color:inherit;text-decoration:none}
+.acct-card>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.acct-card p{margin:2px 0}
+.foot{align-items:flex-start}
+.foot-info dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:8px 0 0}
+.foot-info dt{font-weight:800}.foot-info dd{margin:0}
+.foot-info b{color:var(--dark);font-size:15px}
+.tbd{color:#7a5a12;background:#fff1d6;border-radius:6px;padding:0 7px;font-weight:700}
+.foot-copy{display:flex;flex-direction:column;gap:4px;text-align:right}
+.shop-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.chip-btn{padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--dark);font-weight:700;cursor:pointer;min-height:40px}
+.chip-btn[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.zoom-box button{width:44px;height:44px}
+.city-bar .btn.sm,.city-bar select{min-height:42px}
+
+/* 首頁：地圖與文字卡分開，手機上文字不再蓋住街區 */
+.city-hero-map{position:absolute;inset:0}
+.city-hero-map .city-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* 桌機：舞台高度扣掉上方標題列，選餐窗口（含結帳鈕）完整落在視窗內 */
+.city-stage{height:clamp(440px,calc(100dvh - 290px),780px);min-height:0}
+
+@media(max-width:800px){
+  .city-hero{display:block;min-height:0}
+  .city-hero-map{position:relative;inset:auto;height:min(78vw,340px)}
+  .city-hero-copy{margin:0;max-width:none;border-radius:0;padding:22px 20px 26px;backdrop-filter:none}
+  .city-stage{height:clamp(420px,calc(100dvh - 230px),620px)}
+  /* 選餐窗口：貼底抽屜，高度固定為視窗的 66%（最多 540px），內容區可捲動 */
+  .city-panel{position:fixed;left:0;right:0;top:auto;bottom:0;width:100%;height:min(66dvh,540px);z-index:60;border-radius:20px 20px 0 0;transform:translateY(104%);box-shadow:0 -10px 30px #28463033}
+  .city-panel.open{transform:none}
+  .panel-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .foot-copy{text-align:left}
+  body.panel-open .stage-cart{display:none}
+}
+@media (prefers-reduced-motion:reduce){.city-panel{transition:none}.skip{transition:none}}
+@media(max-width:800px){
+  .nav{height:auto;flex-wrap:wrap;padding:8px 0 4px;row-gap:2px}
+  .navlinks{display:flex;order:3;width:100%;margin-left:0;gap:4px;overflow-x:auto;padding-bottom:4px}
+  .navlinks a{padding:9px 12px;min-height:40px;white-space:nowrap;border-radius:10px}
+  .navlinks a[aria-current=page]{background:#e6f0e8;color:var(--dark)}
+}
+.panel-head h2{margin:0;color:var(--dark);font-size:1.17em}
+.mini-card h3{margin:0 0 3px;font-size:1em}
+.combo-card h3{margin:0 0 3px;font-size:1.05em}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.combo-card{min-width:0}
+#list-view .combo-card,.grid .combo-card{grid-template-columns:minmax(0,1fr)}
+.combo-card .slot select{min-width:0;width:100%}
+@media(max-width:800px){.grid .combo-card{grid-column:1/-1}.grid .combo-card img{height:160px}}
+.local-banner{background:#fff1d6;border-bottom:1px solid #e8c27a;color:#5a3d0a;padding:9px 16px;text-align:center;font-size:14px;line-height:1.6}

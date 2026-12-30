@@ -202,7 +202,7 @@
     ent(PLAZA.id, plazaFaces(0, 11), 0, 11, { icon: PLAZA.icon, name: PLAZA.shop, color: PLAZA.color });
     ent(CHECKOUT.id, checkoutFaces(0, -12), 0, -12, { icon: CHECKOUT.icon, name: CHECKOUT.shop, color: CHECKOUT.color });
     ent(null, gateFaces(0, 17), 0, 17, { icon: '🚗', name: '入口・小車站', color: '#8a929c', static: true });
-    GROUP_ORDER.forEach((gk, gi) => objs.push({ id: null, faces: [], cx: STREET_X[gi], cz: -4.6, top: .2, label: { icon: '', name: GROUPS[gk].name, color: GROUPS[gk].color, static: true, small: true } }));
+    GROUP_ORDER.forEach((gk, gi) => objs.push({ id: null, faces: [], cx: STREET_X[gi], cz: -7.4, top: .2, label: { icon: '', name: GROUPS[gk].name, color: GROUPS[gk].color, static: true, small: true } }));
     [[-3.3, -2.8], [-3.3, 3], [-15.5, 3], [15.5, 3.5], [-16, -8], [16, -8], [-15, 12], [15, 12], [-7, -10], [7, -10], [-13, 9], [13, 9], [-4.8, 14], [4.8, 8.6], [-15.5, -3.5]]
       .forEach(p => objs.push({ id: null, faces: treeFaces(p[0], p[1], .9 + ((p[0] * 7 + p[1] * 3) % 3) * .08), cx: p[0], cz: p[1] }));
     const lamps = [];
@@ -227,9 +227,11 @@
     let lightMode = opts.light || 'auto', lightKey = lightMode === 'auto' ? taiwanLight() : lightMode;
     let paused = false, reduce = false, dirty = true, t = 0, last = 0, lastLightCheck = 0;
     let selected = null, hover = null, hl = new Set(), hlRoutes = [];
+    /* 初始鏡頭：縮放倍率與對焦的南北位置。實測 1024／1366／1920 桌機與 360／390 手機寬度，結帳大樓與入口的標籤都能完整入鏡 */
+    const CAMK = () => .97, CAMZ = () => 1;
     let w = 0, h = 0, dpr = 1, baseS = 10, S = 10, cy = 1, sy_ = 0;
-    const cam = { x: 0, z: 2, ax: 0, ay: 0, zoom: 1, yaw: BASE_YAW };
-    const goal = { x: 0, z: 2, ax: null, ay: null, zoom: 1 };
+    const cam = { x: 0, z: CAMZ(), ax: 0, ay: 0, zoom: 1, yaw: BASE_YAW };
+    const goal = { x: 0, z: CAMZ(), ax: null, ay: null, zoom: 1 };
     let userPan = { x: 0, z: 0 };
     const car = { x: 0, z: 18, ang: -Math.PI / 2, q: [], patrol: !play, pi: 0, wait: 0 };
     const PATROL = ['E', 'P', 'B0', 'B-9', 'M-9', 'T-9', 'T0', 'C', 'T0', 'T9', 'M9', 'B9', 'B0', 'P', 'E'];
@@ -268,7 +270,7 @@
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
       const R = 22, hx = R * .86, hy = R * sinP * .9 + 5;
-      baseS = play ? Math.min(w / 35, h / 31) * 1.18 * (w < 800 ? .82 : 1) : Math.min((w > 820 ? w * .66 : w) / (2 * hx), h / (2 * hy)) * 1.02;
+      baseS = play ? Math.min(w / 35, h / 31) * CAMK() * (w < 800 ? .82 : 1) : Math.min((w > 820 ? w * .66 : w) / (2 * hx), h / (2 * hy)) * 1.02;
       if (cam.ax === 0) { cam.ax = goal.ax = w / 2; cam.ay = goal.ay = h / 2; }
       if (play) applyGoal();
       dirty = true;
@@ -347,14 +349,20 @@
       ctx.beginPath(); ctx.ellipse(b[0], b[1], r * 1.6, r * .85, 0, 0, TAU); ctx.strokeStyle = 'rgba(255,230,140,' + (.8 * pulse) + ')'; ctx.lineWidth = Math.max(2, S * .22); ctx.stroke();
       ctx.restore();
     }
-    function drawLabel(e) {
-      if (!e.label) return;
+    const isStreetLabel = e => !!(e.label && !e.id && e.label.small);
+    const rectsOverlap = (a, b) => !(a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[3] <= b[1] || b[1] + b[3] <= a[1]);
+    function labelGeom(e) {
       const lb = e.label, p = project(e.cx, e.top + .4, e.cz);
-      const on = e.id && (e.id === selected || hl.has(e.id)), isHov = e.id && e.id === hover;
       const fs = Math.max(11, Math.min(17, S * (lb.small ? .8 : 1.05))) * (lb.small ? .9 : 1);
       ctx.font = `700 ${fs}px ${FONT}`;
       const txt = (lb.icon ? lb.icon + ' ' : '') + lb.name, tw = ctx.measureText(txt).width, pw = tw + fs * 1.1, ph = fs * 1.7;
-      const x = p[0] - pw / 2, y = p[1] - ph - 4;
+      return { p, fs, txt, pw, ph, x: p[0] - pw / 2, y: p[1] - ph - 4 };
+    }
+    function drawLabel(e, g, dy) {
+      const lb = e.label; g = g || labelGeom(e); dy = dy || 0;
+      const on = e.id && (e.id === selected || hl.has(e.id)), isHov = e.id && e.id === hover;
+      const { p, fs, txt, pw, ph, x } = g, y = g.y + dy;
+      ctx.font = `700 ${fs}px ${FONT}`;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
       ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, pw, ph, ph / 2); else ctx.rect(x, y, pw, ph);
@@ -364,6 +372,22 @@
       ctx.fillText(txt, p[0], y + ph / 2 + 1);
       ctx.restore();
       if (e.id) e.lbRect = [x, y, pw, ph];
+      e.lbAll = [x, y, pw, ph];
+    }
+    /* 街名牌是輔助資訊：店名、建築名優先；街名牌只放在不會壓到任何標籤的位置，放不下就不畫 */
+    function drawLabels() {
+      const placed = [];
+      for (const e of WORLD.objs) { if (!e.label) continue; if (isStreetLabel(e)) { e.lbAll = null; continue; } drawLabel(e); placed.push(e.lbAll); }
+      for (const e of WORLD.objs) {
+        if (!isStreetLabel(e)) continue;
+        const g = labelGeom(e);
+        for (const k of [0, 1.15, -1.15, 2.3, -2.3]) {
+          const dy = g.ph * k, r = [g.x, g.y + dy, g.pw, g.ph];
+          if (r[0] < 4 || r[1] < 4 || r[0] + r[2] > w - 4 || r[1] + r[3] > h - 4) continue;
+          if (placed.some(o => rectsOverlap(r, o))) continue;
+          drawLabel(e, g, dy); placed.push(e.lbAll); break;
+        }
+      }
     }
     function render() {
       const L = curLight();
@@ -395,7 +419,7 @@
         const rg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); rg.addColorStop(0, 'rgba(255,240,170,.5)'); rg.addColorStop(1, 'rgba(255,240,170,0)');
         ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill();
       }
-      for (const e of WORLD.objs) drawLabel(e);
+      drawLabels();
       if (L.lamp > .6) { ctx.fillStyle = 'rgba(10,20,50,' + (.12 * L.lamp) + ')'; ctx.fillRect(0, 0, w, h); }
     }
     function updateCam(dt) {
@@ -415,15 +439,21 @@
     function applyGoal() {
       const f = focusFn(), s = selected && byId[selected];
       if (s) { goal.x = clamp(s.cx + userPan.x, -16, 16); goal.z = clamp(s.cz + userPan.z, -14, 20); goal.ax = f.x + f.w / 2; goal.ay = f.y + f.h / 2; }
-      else { goal.x = clamp(userPan.x, -16, 16); goal.z = clamp(2 + userPan.z, -14, 20); goal.ax = w / 2; goal.ay = h / 2; }
+      else { goal.x = clamp(userPan.x, -16, 16); goal.z = clamp(CAMZ() + userPan.z, -14, 20); goal.ax = w / 2; goal.ay = h / 2; }
       dirty = true;
     }
-    let raf = 0, alive = true;
+    let raf = 0, alive = true, visible = true, io = null;
+    /* 捲出畫面外就完全停止繪製；回到畫面時補一次重繪 */
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; if (visible) { dirty = true; last = 0; } }, { threshold: 0 });
+      io.observe(host);
+    }
     function frame(ts) {
       if (!alive) return;
       raf = requestAnimationFrame(frame);
+      if (document.hidden || !visible) { last = ts; return; }
+      if (ts - last < 32 && !dirty) return;            /* 閒置時最多 30 fps；拖曳、鏡頭移動時（dirty）仍是全速 */
       const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
-      if (document.hidden) return;
       if (lightMode === 'auto' && ts - lastLightCheck > 30000) { lastLightCheck = ts; const k = taiwanLight(); if (k !== lightKey) { lightKey = k; dirty = true; } }
       const animating = !paused && !reduce;
       if (animating) { t += dt; stepCar(dt); } else if (reduce) stepCar(dt);
@@ -463,7 +493,8 @@
       zoom(d) { goal.zoom = clamp(goal.zoom + d, 1, 1.9); if (goal.zoom <= 1.01) userPan = { x: 0, z: 0 }; applyGoal(); },
       resetView() { goal.zoom = 1; userPan = { x: 0, z: 0 }; selected = null; applyGoal(); },
       refreshFocus() { applyGoal(); },
-      destroy() { alive = false; cancelAnimationFrame(raf); canvas.remove(); }
+      labels() { return WORLD.objs.filter(o => o.label && o.lbAll).map(o => ({ n: o.label.name, r: o.lbAll })); },
+      destroy() { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); canvas.remove(); }
     };
     if (play) {
       const ptrs = new Map(); let down = null, moved = 0, pinch = 0;

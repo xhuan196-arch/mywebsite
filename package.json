@@ -1,0 +1,12 @@
+{
+  "name": "breakfast-kitchen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "早安廚房：低多邊形街區點餐網站（Node.js + SQLite，零外部套件）",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "menu": "node --no-warnings tools/menu.js",
+    "test": "node --no-warnings tests/run.js"
+  }
+}

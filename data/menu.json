@@ -1,0 +1,31 @@
+{
+  "groups": [
+    { "id": "main",  "name": "主餐街",     "color": "#d98a2b" },
+    { "id": "side",  "name": "副餐街",     "color": "#b89a1f" },
+    { "id": "snack", "name": "點心飲品街", "color": "#3f8f62" }
+  ],
+  "cats": [
+    { "id": "漢堡", "group": "main",  "shop": "漢堡店", "icon": "🍔" },
+    { "id": "吐司", "group": "main",  "shop": "吐司屋", "icon": "🍞" },
+    { "id": "蛋餅", "group": "side",  "shop": "蛋餅攤", "icon": "🥚" },
+    { "id": "小點", "group": "snack", "shop": "小點攤", "icon": "🍟" },
+    { "id": "飲料", "group": "snack", "shop": "飲料亭", "icon": "🥤" }
+  ],
+  "items": [
+    { "id": 1, "name": "招牌豬排蛋吐司", "cat": "吐司", "price": 75, "desc": "香煎豬排搭配嫩蛋與生菜。",       "img": "assets/images/pork-toast.jpg", "pair": [6],    "options": [] },
+    { "id": 2, "name": "起司牛肉漢堡",   "cat": "漢堡", "price": 95, "desc": "多汁牛肉、濃郁起司與新鮮蔬菜。", "img": "assets/images/burger.jpg",     "pair": [8, 6], "options": [] },
+    { "id": 3, "name": "火腿起司蛋餅",   "cat": "蛋餅", "price": 55, "desc": "外皮酥香，包入火腿與起司。",     "img": "assets/images/omelet.jpg",     "pair": [6, 7], "options": [] },
+    { "id": 4, "name": "鮮奶厚片吐司",   "cat": "吐司", "price": 45, "desc": "烤至微酥，搭配香濃奶香。",       "img": "assets/images/toast.jpg",      "pair": [6],    "options": [] },
+    { "id": 6, "name": "冰鮮奶茶",       "cat": "飲料", "price": 40, "desc": "茶香與奶香平衡，早餐好搭檔。",   "img": "assets/images/milk-tea.jpg",   "pair": [8],    "options": [] },
+    { "id": 7, "name": "熱美式咖啡",     "cat": "飲料", "price": 50, "desc": "清爽醇厚，開啟精神飽滿的一天。", "img": "assets/images/coffee.jpg",     "pair": [8],    "options": [] },
+    { "id": 8, "name": "薯餅拼盤",       "cat": "小點", "price": 45, "desc": "外酥內綿，適合加點分享。",       "img": "assets/images/hashbrown.jpg",  "pair": [6],    "options": [] }
+  ],
+  "combos": [
+    { "id": "single",  "name": "單人套餐",       "desc": "牛肉漢堡＋薯餅，搭配一杯飲料。",                 "img": "assets/images/burger.jpg",    "price": 155, "fixed": [2, 8],
+      "slots": [{ "label": "飲料", "cat": "飲料", "def": 6 }] },
+    { "id": "double",  "name": "雙人套餐",       "desc": "牛肉漢堡＋厚片吐司，搭配兩杯飲料。",             "img": "assets/images/toast.jpg",     "price": 195, "fixed": [2, 4],
+      "slots": [{ "label": "飲料 1", "cat": "飲料", "def": 6 }, { "label": "飲料 2", "cat": "飲料", "def": 6 }] },
+    { "id": "classic", "name": "經典美式早餐盤", "desc": "豬排蛋吐司＋蛋餅，蛋、吐司與香煎配料一次滿足。", "img": "assets/images/breakfast.jpg", "price": 150, "fixed": [1, 3],
+      "slots": [{ "label": "飲料", "cat": "飲料", "def": 6 }] }
+  ]
+}
