@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS groups_ (id TEXT PRIMARY KEY, name TEXT NOT NULL, col
 CREATE TABLE IF NOT EXISTS cats (id TEXT PRIMARY KEY, grp TEXT NOT NULL REFERENCES groups_(id), shop TEXT NOT NULL, icon TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS items (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, cat TEXT NOT NULL REFERENCES cats(id), price INTEGER NOT NULL CHECK(price >= 0),
-  descr TEXT NOT NULL DEFAULT '', img TEXT NOT NULL DEFAULT '', pair TEXT NOT NULL DEFAULT '[]', options TEXT NOT NULL DEFAULT '[]',
+  descr TEXT NOT NULL DEFAULT '', img TEXT NOT NULL DEFAULT '', pair TEXT NOT NULL DEFAULT '[]', options TEXT NOT NULL DEFAULT '[]', info TEXT NOT NULL DEFAULT '{}',
   active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS combos (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, descr TEXT NOT NULL DEFAULT '', img TEXT NOT NULL DEFAULT '', price INTEGER NOT NULL CHECK(price >= 0),
@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id, created);
 CREATE INDEX IF NOT EXISTS idx_orders_phone ON orders(phone);
 `);
+
+// 舊資料庫升級：早期版本沒有 items.info（備餐時間／份量／過敏原）欄位
+if (!db.prepare('PRAGMA table_info(items)').all().some(c => c.name === 'info')) db.exec("ALTER TABLE items ADD COLUMN info TEXT NOT NULL DEFAULT '{}'");
 
 // 第一次啟動（items 是空的）才灌入預設菜單（data/menu.json，靜態示範模式也讀同一份）；之後菜單以資料庫為準，不會被覆蓋
 function seedIfEmpty() {
@@ -78,8 +81,8 @@ function importMenu(m) {
     m.groups.forEach((x, k) => g.run(x.id, x.name, x.color, k));
     const c = db.prepare('INSERT INTO cats(id,grp,shop,icon,sort) VALUES(?,?,?,?,?)');
     m.cats.forEach((x, k) => c.run(x.id, x.group, x.shop, x.icon, k));
-    const i = db.prepare('INSERT INTO items(id,name,cat,price,descr,img,pair,options,active,sort) VALUES(?,?,?,?,?,?,?,?,?,?)');
-    m.items.forEach((x, k) => i.run(x.id, x.name, x.cat, x.price, x.desc || '', x.img || '', JSON.stringify(x.pair || []), JSON.stringify(x.options || []), x.active === false ? 0 : 1, k));
+    const i = db.prepare('INSERT INTO items(id,name,cat,price,descr,img,pair,options,info,active,sort) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
+    m.items.forEach((x, k) => i.run(x.id, x.name, x.cat, x.price, x.desc || '', x.img || '', JSON.stringify(x.pair || []), JSON.stringify(x.options || []), JSON.stringify(x.info || {}), x.active === false ? 0 : 1, k));
     const b = db.prepare('INSERT INTO combos(id,name,descr,img,price,fixed,slots,active,sort) VALUES(?,?,?,?,?,?,?,?,?)');
     (m.combos || []).forEach((x, k) => b.run(x.id, x.name, x.desc || '', x.img || '', x.price, JSON.stringify(x.fixed), JSON.stringify(x.slots), x.active === false ? 0 : 1, k));
   });
@@ -90,8 +93,8 @@ function loadMenu(includeHidden = false) {
   const act = includeHidden ? '' : 'WHERE active=1';
   const groups = db.prepare('SELECT id,name,color FROM groups_ ORDER BY sort').all();
   const cats = db.prepare('SELECT id,grp AS "group",shop,icon FROM cats ORDER BY sort').all();
-  const items = db.prepare(`SELECT id,name,cat,price,descr AS desc,img,pair,options,active FROM items ${act} ORDER BY sort`).all()
-    .map(r => ({ ...r, pair: JSON.parse(r.pair), options: JSON.parse(r.options), active: !!r.active }));
+  const items = db.prepare(`SELECT id,name,cat,price,descr AS desc,img,pair,options,info,active FROM items ${act} ORDER BY sort`).all()
+    .map(r => ({ ...r, pair: JSON.parse(r.pair), options: JSON.parse(r.options), info: JSON.parse(r.info), active: !!r.active }));
   const live = new Set(items.map(i => i.id));
   for (const i of items) i.pair = i.pair.filter(p => live.has(p));
   const combos = db.prepare(`SELECT id,name,descr AS desc,img,price,fixed,slots,active FROM combos ${act} ORDER BY sort`).all()

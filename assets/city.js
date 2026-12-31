@@ -169,7 +169,8 @@
       const sx = STREET_X[gi % 3];
       CATS.filter(c => c.group === gk).forEach((c, i) => {
         const east = gi === 0 ? i % 2 === 1 : i % 2 === 0;
-        const cx = sx + (east ? 3.8 : -3.8), cz = i % 2 === 0 ? -2.2 : 2.2;
+        /* 中間那條街的兩間店都放在北側（同一排、分居東西）：這樣它們不會和左右兩條街「朝內的那一間」（南側）擠在一起 */
+        const cx = sx + (east ? 3.8 : -3.8), cz = gi === 1 ? -3.4 : (i % 2 === 0 ? -2.2 : 2.2);
         const s = { id: c.id, icon: c.icon, name: c.shop, color: GROUPS[gk].color, cx, cz, node: 'M' + sx, stop: [sx, cz] };
         shops.push(s); byId[c.id] = s;
       });
@@ -377,7 +378,18 @@
     /* 街名牌是輔助資訊：店名、建築名優先；街名牌只放在不會壓到任何標籤的位置，放不下就不畫 */
     function drawLabels() {
       const placed = [];
-      for (const e of WORLD.objs) { if (!e.label) continue; if (isStreetLabel(e)) { e.lbAll = null; continue; } drawLabel(e); placed.push(e.lbAll); }
+      for (const e of WORLD.objs) {
+        if (!e.label) continue; if (isStreetLabel(e)) { e.lbAll = null; continue; }
+        /* 店名標籤也會閃避：窄螢幕上相鄰兩間店的標籤可能互相壓到，先試原位，再試上下錯開，都不行就維持原位 */
+        const g = labelGeom(e); let done = false;
+        for (const k of [0, -1.15, 1.15]) {
+          const dy = g.ph * k, r = [g.x, g.y + dy, g.pw, g.ph];
+          if (k && (r[1] < 4 || r[1] + r[3] > h - 4)) continue;
+          if (placed.some(o => rectsOverlap(r, o))) continue;
+          drawLabel(e, g, dy); placed.push(e.lbAll); done = true; break;
+        }
+        if (!done) { drawLabel(e, g, 0); placed.push(e.lbAll); }
+      }
       for (const e of WORLD.objs) {
         if (!isStreetLabel(e)) continue;
         const g = labelGeom(e);

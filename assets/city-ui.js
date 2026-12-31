@@ -22,7 +22,7 @@ const cityUI = (function () {
     if (isMobile()) return { x: 0, y: 0, w, h: Math.max(150, Math.min(h, window.innerHeight - sheetH() - topbarH() - 8)) };
     return { x: 0, y: 0, w: w - 410, h };
   }
-  const miniCard = x => `<div class="mini-card"><img src="${x.img}" alt="${x.name}"><div><h3>${x.name}</h3><p>${x.desc}</p><span class="price">${money(x.price)}</span></div><button class="add" onclick="add(${x.id})" aria-label="加入${x.name}">＋</button></div>`;
+  const miniCard = x => `<div class="mini-card"><img src="${x.img}" alt="${x.name}"><div><h3>${x.name}</h3><p>${x.desc}</p>${infoLine(x)}<span class="price">${money(x.price)}</span></div><button class="add" onclick="add(${x.id})" aria-label="加入${x.name}">＋</button></div>`;
   function bodyHtml(id) {
     if (id === PLAZA.id) return `<p class="panel-hint">滑過或點一個套餐，組成它的店面會在地圖上亮起並出現光帶。</p>${COMBOS.map(c => comboCard(c, { hover: true, scope: 'p' })).join('')}`;
     if (id === CHECKOUT.id) {

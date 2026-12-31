@@ -109,10 +109,18 @@ function header() {
 function footer() {
   const f = $('#footer'); if (!f) return;
   const v = k => { const t = STORE[k]; return !t || t === '待補' ? '<span class="tbd">待補</span>' : esc(t); };
-  f.innerHTML = `<footer class="footer"><div class="wrap foot"><div class="foot-info"><b>${esc(STORE.name || '早安廚房')}</b><dl><dt>營業時間</dt><dd>${v('hours')}</dd><dt>地址</dt><dd>${v('address')}</dd><dt>電話</dt><dd>${v('phone')}</dd><dt>取餐位置</dt><dd>${v('pickup')}</dd></dl>${STORE.note ? `<p class="muted">${esc(STORE.note)}</p>` : ''}</div><div class="foot-copy"><span>© 2026 早安廚房 Breakfast Kitchen</span><span>把每天的第一餐，變成美好開始 ☀</span></div></div></footer>`;
+  f.innerHTML = `<footer class="footer"><div class="wrap foot"><div class="foot-info"><b>${esc(STORE.name || '早安廚房')}</b><dl><dt>營業時間</dt><dd>${v('hours')}</dd><dt>地址</dt><dd>${v('address')}</dd><dt>電話</dt><dd>${v('phone')}</dd><dt>取餐位置</dt><dd>${v('pickup')}</dd><dt>備餐時間</dt><dd>${v('prep')}</dd><dt>過敏原提醒</dt><dd>${v('allergen')}</dd></dl>${STORE.note ? `<p class="muted">${esc(STORE.note)}</p>` : ''}</div><div class="foot-copy"><span>© 2026 早安廚房 Breakfast Kitchen</span><span>把每天的第一餐，變成美好開始 ☀</span></div></div></footer>`;
+}
+/* 備餐時間／份量／過敏原：品項有填才顯示，沒填就不顯示（不放假資料）。資料來自品項的 info 欄位 */
+function infoLine(x) {
+  const i = x.info || {}, a = [];
+  if (i.prep) a.push('⏱ 約 ' + esc(i.prep) + ' 分鐘');
+  if (i.portion) a.push('份量 ' + esc(i.portion));
+  if (i.allergens && i.allergens.length) a.push('⚠ 含 ' + esc([].concat(i.allergens).join('、')));
+  return a.length ? `<p class="info-line">${a.join('　·　')}</p>` : '';
 }
 function foodCard(x) {
-  return `<article class="food-card"><img src="${x.img}" alt="${x.name}"><div class="food-body"><h3>${x.name}</h3><p>${x.desc}</p><div class="food-bottom"><span class="price">${money(x.price)}</span><button class="add" onclick="add(${x.id})" aria-label="加入${x.name}">＋</button></div></div></article>`;
+  return `<article class="food-card"><img src="${x.img}" alt="${x.name}"><div class="food-body"><h3>${x.name}</h3><p>${x.desc}</p>${infoLine(x)}<div class="food-bottom"><span class="price">${money(x.price)}</span><button class="add" onclick="add(${x.id})" aria-label="加入${x.name}">＋</button></div></div></article>`;
 }
 function drinkOptions(s, selected) {
   const base = ITEM(s.def).price;
@@ -330,6 +338,7 @@ function init() {
   if (!window.CITY_PAGE) renderMenuList();
   if ($('#order-details')) { loadOrder(true); setInterval(() => { if (!document.hidden && ORDER && ORDER.stage < 3) loadOrder(false); }, 6000); }
   renderAccount();
+  const mn = $('#menu-note'); if (mn && !ITEMS.some(i => i.info && Object.keys(i.info).length)) mn.hidden = false;
 }
 function bootFail(e) {
   header(); footer();
