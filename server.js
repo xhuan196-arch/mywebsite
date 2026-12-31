@@ -72,6 +72,11 @@ function checkPw(pw, salt, hash) {
   return a.length === h.length && crypto.timingSafeEqual(a, h);
 }
 const DUMMY = hashPw('dummy-password-for-timing');
+/* 復原碼：12 碼（去掉容易看錯的 0/O/1/I），格式 XXXX-XXXX-XXXX。沒有 Email 寄信功能，所以註冊時給一組，忘記密碼時用它重設 */
+const REC_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newRecovery() { let c = ''; for (const b of crypto.randomBytes(12)) c += REC_CHARS[b % REC_CHARS.length]; return c.replace(/(.{4})(?=.)/g, '$1-'); }
+const normRec = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+function saveRecovery(userId) { const code = newRecovery(), { salt, hash } = hashPw(normRec(code)); db.prepare('UPDATE users SET rec_salt=?,rec_hash=? WHERE id=?').run(salt, hash, userId); return code; }
 function parseCookies(req) {
   const out = {};
   for (const part of String(req.headers.cookie || '').split(';')) {
@@ -224,7 +229,7 @@ async function api(req, res, url) {
     const { salt, hash } = hashPw(pw);
     const r = db.prepare('INSERT INTO users(email,name,phone,pw_salt,pw_hash,created) VALUES(?,?,?,?,?,?)').run(email, name, phone, salt, hash, nowIso());
     startSession(req, res, Number(r.lastInsertRowid));
-    return send(res, 201, { user: { id: Number(r.lastInsertRowid), email, name, phone } });
+    return send(res, 201, { user: { id: Number(r.lastInsertRowid), email, name, phone }, recovery: saveRecovery(Number(r.lastInsertRowid)) });
   }
   if (m === 'POST' && p === '/api/login') {
     limit('login:' + ip, 20, 10 * 60e3);
@@ -236,6 +241,39 @@ async function api(req, res, url) {
     if (!ok) throw bad('Email 或密碼不正確', 401);
     startSession(req, res, u.id);
     return send(res, 200, { user: { id: u.id, email: u.email, name: u.name, phone: u.phone } });
+  }
+  if (m === 'POST' && p === '/api/reset-password') {
+    limit('reset:' + ip, 10, 10 * 60e3);
+    const b = await readJson(req);
+    const email = str(b.email, 120).toLowerCase(), code = normRec(b.code), pw = typeof b.password === 'string' ? b.password : '';
+    limit('resetmail:' + email, 5, 10 * 60e3);
+    if (pw.length < 8 || pw.length > 200) throw bad('新密碼至少 8 個字元');
+    const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
+    const has = u && u.rec_hash && code.length === 12;
+    const ok = has ? checkPw(code, u.rec_salt, u.rec_hash) : (checkPw(code, DUMMY.salt, DUMMY.hash), false);
+    if (!ok) throw bad('Email 或復原碼不正確（沒有復原碼的帳號，請登入後到「我的訂單」頁產生，或聯絡店家）', 401);
+    const { salt, hash } = hashPw(pw);
+    db.prepare('UPDATE users SET pw_salt=?,pw_hash=? WHERE id=?').run(salt, hash, u.id);
+    db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);                 // 密碼換了，所有裝置都要重新登入
+    return send(res, 200, { ok: true, recovery: saveRecovery(u.id) });              // 復原碼只能用一次，用完換新的
+  }
+  if (m === 'POST' && p === '/api/recovery') {
+    if (!user) throw bad('請先登入', 401);
+    limit('recovery:' + user.id, 5, 10 * 60e3);
+    const b = await readJson(req); const u = db.prepare('SELECT * FROM users WHERE id=?').get(user.id);
+    if (!checkPw(typeof b.password === 'string' ? b.password.slice(0, 200) : '', u.pw_salt, u.pw_hash)) throw bad('密碼不正確', 401);
+    return send(res, 200, { recovery: saveRecovery(u.id) });
+  }
+  if (m === 'POST' && p === '/api/change-password') {
+    if (!user) throw bad('請先登入', 401);
+    limit('chpw:' + user.id, 5, 10 * 60e3);
+    const b = await readJson(req); const u = db.prepare('SELECT * FROM users WHERE id=?').get(user.id);
+    const np = typeof b.newPassword === 'string' ? b.newPassword : '';
+    if (!checkPw(typeof b.password === 'string' ? b.password.slice(0, 200) : '', u.pw_salt, u.pw_hash)) throw bad('目前的密碼不正確', 401);
+    if (np.length < 8 || np.length > 200) throw bad('新密碼至少 8 個字元');
+    const { salt, hash } = hashPw(np);
+    db.prepare('UPDATE users SET pw_salt=?,pw_hash=? WHERE id=?').run(salt, hash, u.id);
+    return send(res, 200, { ok: true });
   }
   if (m === 'POST' && p === '/api/logout') { endSession(req, res); return send(res, 200, { ok: true }); }
 

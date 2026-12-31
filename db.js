@@ -45,6 +45,11 @@ CREATE INDEX IF NOT EXISTS idx_orders_phone ON orders(phone);
 // 舊資料庫升級：早期版本沒有 items.info（備餐時間／份量／過敏原）欄位
 if (!db.prepare('PRAGMA table_info(items)').all().some(c => c.name === 'info')) db.exec("ALTER TABLE items ADD COLUMN info TEXT NOT NULL DEFAULT '{}'");
 
+// 舊資料庫升級：忘記密碼用的「復原碼」（只存雜湊，不存明碼）
+if (!db.prepare('PRAGMA table_info(users)').all().some(c => c.name === 'rec_hash')) {
+  db.exec("ALTER TABLE users ADD COLUMN rec_salt TEXT NOT NULL DEFAULT ''"); db.exec("ALTER TABLE users ADD COLUMN rec_hash TEXT NOT NULL DEFAULT ''");
+}
+
 // 第一次啟動（items 是空的）才灌入預設菜單（data/menu.json，靜態示範模式也讀同一份）；之後菜單以資料庫為準，不會被覆蓋
 function seedIfEmpty() {
   const n = db.prepare('SELECT COUNT(*) AS n FROM items').get().n;

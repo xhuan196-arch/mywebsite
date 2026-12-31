@@ -1,0 +1,35 @@
+# 把網頁檔（根目錄的 .html、assets/、data/*.json）發布到 GitHub Pages（靜態示範模式：沒有後端，會員與訂單存在瀏覽器）
+# 使用前：repo 的 Settings → Pages → Build and deployment → Source 選「GitHub Actions」
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 準備網站檔案並填入正式網址（og:image / og:url）
+        run: |
+          mkdir -p _site/data
+          cp *.html _site/ && cp -r assets _site/ && cp data/menu.json data/store.json _site/data/
+          OWNER=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          REPO="${GITHUB_REPOSITORY#*/}"
+          BASE="https://${OWNER}.github.io/${REPO}"
+          find _site -name '*.html' -exec sed -i "s#__BASE__#${BASE}#g" {} +
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

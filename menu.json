@@ -1,0 +1,469 @@
+{
+  "groups": [
+    {
+      "id": "main",
+      "name": "主餐街",
+      "color": "#d98a2b"
+    },
+    {
+      "id": "side",
+      "name": "副餐街",
+      "color": "#b89a1f"
+    },
+    {
+      "id": "snack",
+      "name": "點心飲品街",
+      "color": "#3f8f62"
+    }
+  ],
+  "cats": [
+    {
+      "id": "漢堡",
+      "group": "main",
+      "shop": "漢堡店",
+      "icon": "🍔"
+    },
+    {
+      "id": "吐司",
+      "group": "main",
+      "shop": "吐司屋",
+      "icon": "🍞"
+    },
+    {
+      "id": "蛋餅",
+      "group": "side",
+      "shop": "蛋餅攤",
+      "icon": "🥚"
+    },
+    {
+      "id": "飯糰",
+      "group": "side",
+      "shop": "飯糰舖",
+      "icon": "🍙"
+    },
+    {
+      "id": "小點",
+      "group": "snack",
+      "shop": "小點攤",
+      "icon": "🍟"
+    },
+    {
+      "id": "飲料",
+      "group": "snack",
+      "shop": "飲料亭",
+      "icon": "🥤"
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "招牌豬排蛋吐司",
+      "cat": "吐司",
+      "price": 75,
+      "desc": "香煎豬排搭配嫩蛋與生菜。",
+      "img": "assets/images/pork-toast.jpg",
+      "pair": [
+        6
+      ],
+      "options": []
+    },
+    {
+      "id": 2,
+      "name": "起司牛肉漢堡",
+      "cat": "漢堡",
+      "price": 95,
+      "desc": "多汁牛肉、濃郁起司與新鮮蔬菜。",
+      "img": "assets/images/burger.jpg",
+      "pair": [
+        8,
+        6
+      ],
+      "options": []
+    },
+    {
+      "id": 3,
+      "name": "火腿起司蛋餅",
+      "cat": "蛋餅",
+      "price": 55,
+      "desc": "外皮酥香，包入火腿與起司。",
+      "img": "assets/images/omelet.jpg",
+      "pair": [
+        6,
+        7
+      ],
+      "options": []
+    },
+    {
+      "id": 4,
+      "name": "鮮奶厚片吐司",
+      "cat": "吐司",
+      "price": 45,
+      "desc": "烤至微酥，搭配香濃奶香。",
+      "img": "assets/images/toast.jpg",
+      "pair": [
+        6
+      ],
+      "options": []
+    },
+    {
+      "id": 6,
+      "name": "冰鮮奶茶",
+      "cat": "飲料",
+      "price": 40,
+      "desc": "茶香與奶香平衡，早餐好搭檔。",
+      "img": "assets/images/milk-tea.jpg",
+      "pair": [
+        8
+      ],
+      "options": []
+    },
+    {
+      "id": 7,
+      "name": "熱美式咖啡",
+      "cat": "飲料",
+      "price": 50,
+      "desc": "清爽醇厚，開啟精神飽滿的一天。",
+      "img": "assets/images/coffee.jpg",
+      "pair": [
+        8
+      ],
+      "options": []
+    },
+    {
+      "id": 8,
+      "name": "薯餅拼盤",
+      "cat": "小點",
+      "price": 45,
+      "desc": "外酥內綿，適合加點分享。",
+      "img": "assets/images/hashbrown.jpg",
+      "pair": [
+        6
+      ],
+      "options": []
+    },
+    {
+      "id": 9,
+      "name": "培根蛋堡",
+      "cat": "漢堡",
+      "price": 65,
+      "desc": "香煎培根、半熟荷包蛋與生菜，鹹香順口。",
+      "img": "assets/images/bacon-egg-burger.jpg",
+      "pair": [
+        21,
+        22
+      ],
+      "options": []
+    },
+    {
+      "id": 10,
+      "name": "酥脆雞腿堡",
+      "cat": "漢堡",
+      "price": 85,
+      "desc": "厚切雞腿排現炸，外酥內嫩。",
+      "img": "assets/images/chicken-burger.jpg",
+      "pair": [
+        22,
+        8
+      ],
+      "options": []
+    },
+    {
+      "id": 11,
+      "name": "火腿起司吐司",
+      "cat": "吐司",
+      "price": 55,
+      "desc": "烤得微酥的吐司夾火腿與融化起司。",
+      "img": "assets/images/ham-cheese-toast.jpg",
+      "pair": [
+        21,
+        6
+      ],
+      "options": []
+    },
+    {
+      "id": 12,
+      "name": "花生醬厚片",
+      "cat": "吐司",
+      "price": 40,
+      "desc": "厚片吐司抹上滿滿花生醬，香甜療癒。",
+      "img": "assets/images/peanut-toast.jpg",
+      "pair": [
+        21,
+        23
+      ],
+      "options": []
+    },
+    {
+      "id": 13,
+      "name": "原味蛋餅",
+      "cat": "蛋餅",
+      "price": 35,
+      "desc": "最單純的蛋香與餅皮的嚼勁。",
+      "img": "assets/images/plain-crepe.jpg",
+      "pair": [
+        21,
+        22
+      ],
+      "options": []
+    },
+    {
+      "id": 14,
+      "name": "玉米蛋餅",
+      "cat": "蛋餅",
+      "price": 45,
+      "desc": "加入玉米粒，每一口都有清甜。",
+      "img": "assets/images/corn-crepe.jpg",
+      "pair": [
+        21,
+        6
+      ],
+      "options": []
+    },
+    {
+      "id": 15,
+      "name": "培根蛋餅",
+      "cat": "蛋餅",
+      "price": 50,
+      "desc": "培根的鹹香包進軟嫩蛋餅。",
+      "img": "assets/images/bacon-crepe.jpg",
+      "pair": [
+        21,
+        22
+      ],
+      "options": []
+    },
+    {
+      "id": 16,
+      "name": "傳統飯糰",
+      "cat": "飯糰",
+      "price": 50,
+      "desc": "糯米包油條、肉鬆與酸菜，經典台式口味。",
+      "img": "assets/images/rice-roll.jpg",
+      "pair": [
+        21
+      ],
+      "options": []
+    },
+    {
+      "id": 17,
+      "name": "紫米飯糰",
+      "cat": "飯糰",
+      "price": 55,
+      "desc": "紫米加白米，口感紮實，帶淡淡甜香。",
+      "img": "assets/images/purple-rice-roll.jpg",
+      "pair": [
+        21,
+        22
+      ],
+      "options": []
+    },
+    {
+      "id": 18,
+      "name": "黃金雞塊",
+      "cat": "小點",
+      "price": 50,
+      "desc": "外皮金黃酥脆，適合與人分享。",
+      "img": "assets/images/nuggets.jpg",
+      "pair": [
+        22
+      ],
+      "options": []
+    },
+    {
+      "id": 19,
+      "name": "香煎蘿蔔糕",
+      "cat": "小點",
+      "price": 40,
+      "desc": "外酥內軟，撒上蔥花。",
+      "img": "assets/images/turnip-cake.jpg",
+      "pair": [
+        21,
+        22
+      ],
+      "options": []
+    },
+    {
+      "id": 20,
+      "name": "荷包蛋",
+      "cat": "小點",
+      "price": 15,
+      "desc": "想再加點蛋白質，就加一顆。",
+      "img": "assets/images/fried-egg.jpg",
+      "pair": [
+        21
+      ],
+      "options": []
+    },
+    {
+      "id": 21,
+      "name": "無糖豆漿",
+      "cat": "飲料",
+      "price": 25,
+      "desc": "現磨香氣，搭鹹食很對味。",
+      "img": "assets/images/soy-milk.jpg",
+      "pair": [],
+      "options": []
+    },
+    {
+      "id": 22,
+      "name": "古早味紅茶",
+      "cat": "飲料",
+      "price": 25,
+      "desc": "濃郁紅茶香，冰熱都適合。",
+      "img": "assets/images/black-tea.jpg",
+      "pair": [],
+      "options": []
+    },
+    {
+      "id": 23,
+      "name": "鮮榨柳橙汁",
+      "cat": "飲料",
+      "price": 55,
+      "desc": "整顆柳橙現榨，酸甜清爽。",
+      "img": "assets/images/orange-juice.jpg",
+      "pair": [],
+      "options": []
+    },
+    {
+      "id": 24,
+      "name": "熱拿鐵",
+      "cat": "飲料",
+      "price": 60,
+      "desc": "濃縮咖啡加綿密鮮奶，順口不苦。",
+      "img": "assets/images/latte.jpg",
+      "pair": [],
+      "options": []
+    }
+  ],
+  "combos": [
+    {
+      "id": "single",
+      "name": "單人套餐",
+      "desc": "牛肉漢堡＋薯餅，搭配一杯飲料。",
+      "img": "assets/images/burger.jpg",
+      "price": 155,
+      "fixed": [
+        2,
+        8
+      ],
+      "slots": [
+        {
+          "label": "飲料",
+          "cat": "飲料",
+          "def": 6
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "name": "雙人套餐",
+      "desc": "牛肉漢堡＋厚片吐司，搭配兩杯飲料。",
+      "img": "assets/images/toast.jpg",
+      "price": 195,
+      "fixed": [
+        2,
+        4
+      ],
+      "slots": [
+        {
+          "label": "飲料 1",
+          "cat": "飲料",
+          "def": 6
+        },
+        {
+          "label": "飲料 2",
+          "cat": "飲料",
+          "def": 6
+        }
+      ]
+    },
+    {
+      "id": "classic",
+      "name": "經典美式早餐盤",
+      "desc": "豬排蛋吐司＋蛋餅，蛋、吐司與香煎配料一次滿足。",
+      "img": "assets/images/breakfast.jpg",
+      "price": 150,
+      "fixed": [
+        1,
+        3
+      ],
+      "slots": [
+        {
+          "label": "飲料",
+          "cat": "飲料",
+          "def": 6
+        }
+      ]
+    },
+    {
+      "id": "crepe-soy",
+      "name": "蛋餅豆漿組",
+      "desc": "原味蛋餅搭配一杯飲料，台式早餐的黃金組合。",
+      "img": "assets/images/plain-crepe.jpg",
+      "price": 55,
+      "fixed": [
+        13
+      ],
+      "slots": [
+        {
+          "label": "飲料",
+          "cat": "飲料",
+          "def": 21
+        }
+      ]
+    },
+    {
+      "id": "rice-soy",
+      "name": "飯糰豆漿組",
+      "desc": "傳統飯糰搭配一杯飲料，吃得飽、帶著走。",
+      "img": "assets/images/rice-roll.jpg",
+      "price": 68,
+      "fixed": [
+        16
+      ],
+      "slots": [
+        {
+          "label": "飲料",
+          "cat": "飲料",
+          "def": 21
+        }
+      ]
+    },
+    {
+      "id": "chicken",
+      "name": "雞腿堡套餐",
+      "desc": "酥脆雞腿堡、黃金雞塊，加一杯飲料。",
+      "img": "assets/images/chicken-burger.jpg",
+      "price": 145,
+      "fixed": [
+        10,
+        18
+      ],
+      "slots": [
+        {
+          "label": "飲料",
+          "cat": "飲料",
+          "def": 22
+        }
+      ]
+    },
+    {
+      "id": "toast-duo",
+      "name": "吐司雙拼組",
+      "desc": "火腿起司吐司加花生醬厚片，再配一杯飲料。",
+      "img": "assets/images/ham-cheese-toast.jpg",
+      "price": 115,
+      "fixed": [
+        11,
+        12
+      ],
+      "slots": [
+        {
+          "label": "飲料",
+          "cat": "飲料",
+          "def": 22
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "早安廚房",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "早安廚房", "onAutoForward": "openBrowser" } },
+  "containerEnv": { "HOST": "0.0.0.0", "TRUST_PROXY": "1" },
+  "postAttachCommand": "node --version && npm start"
+}
