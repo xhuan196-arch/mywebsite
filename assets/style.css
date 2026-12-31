@@ -18,7 +18,17 @@
 .city-stage .city-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .zoom-box{position:absolute;left:12px;top:12px;z-index:3;display:flex;flex-direction:column;gap:6px}
 .zoom-box button{width:38px;height:38px;border-radius:12px;background:#fffaf0;color:var(--dark);font-size:18px;font-weight:800;box-shadow:var(--shadow)}
-.stage-cart{position:absolute;left:12px;bottom:12px;z-index:3;background:#fffaf0;color:var(--dark);border-radius:99px;padding:9px 16px;font-weight:800;text-decoration:none;box-shadow:var(--shadow)}
+.stage-cart{border:0;cursor:pointer;font:inherit;font-weight:800;position:absolute;left:12px;bottom:12px;z-index:3;background:#fffaf0;color:var(--dark);border-radius:99px;padding:9px 16px;font-weight:800;text-decoration:none;box-shadow:var(--shadow)}
+.mini-cart{position:absolute;left:12px;bottom:62px;z-index:5;width:min(330px,calc(100% - 24px));max-height:min(60%,430px);overflow:auto;background:#fffaf0;border-radius:18px;box-shadow:0 12px 34px #28463040;padding:12px 14px}
+.mini-cart[hidden]{display:none}
+.mc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:var(--dark)}
+.mc-head .ph-x{position:static}
+.mc-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mc-name{display:flex;flex-direction:column;min-width:0}.mc-name small{font-size:12px;line-height:1.3}
+.mc-price{font-weight:800;min-width:48px;text-align:right}
+.qty.sm{display:flex;align-items:center;gap:2px}.qty.sm button{width:34px;height:34px;border-radius:9px;font-size:16px}.qty.sm b{min-width:20px;text-align:center}
+.mc-act{display:flex;gap:8px;margin-top:10px}.mc-act .btn{flex:1;justify-content:center}
+.mini-cart .line.total{margin-top:6px}
 .city-panel{position:absolute;right:0;top:0;bottom:0;width:400px;max-width:100%;z-index:4;background:#fffaf0;display:flex;flex-direction:column;transform:translateX(104%);transition:transform .25s ease;box-shadow:-8px 0 30px #28463022}
 .city-panel.open{transform:none}
 .panel-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -117,7 +127,7 @@
   .city-panel.open{transform:none}
   .panel-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .foot-copy{text-align:left}
-  body.panel-open .stage-cart{display:none}
+  body.panel-open .stage-cart,body.panel-open .mini-cart{display:none}
 }
 @media (prefers-reduced-motion:reduce){.city-panel{transition:none}.skip{transition:none}}
 @media(max-width:800px){

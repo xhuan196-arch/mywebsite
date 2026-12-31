@@ -19,9 +19,16 @@ const base = { mode: 'dinein', service: 'counter', pay: 'cash', table: '1', name
   r = await call('/api/orders', { body: { ...base, service: 'table', pay: 'cash' } }); ok(r.s === 400, '桌邊服務不能付現');
   r = await call('/api/orders', { body: { ...base, table: '' } }); ok(r.s === 400, '內用缺桌號');
   r = await call('/api/orders', { body: { ...base, phone: '12' } }); ok(r.s === 400, '電話太短');
-  r = await call('/api/orders', { body: { ...base, mode: 'takeaway', date: '2020-01-01', time: '09:00' } }); ok(r.s === 400, '外帶日期已過');
-  r = await call('/api/orders', { body: { ...base, mode: 'takeaway', date: tomorrow, time: '09:07' } }); ok(r.s === 400, '外帶時間不在選項內');
-  r = await call('/api/orders', { body: { ...base, mode: 'takeaway', date: tomorrow, time: '09:15', pay: 'card' } }); ok(r.s === 201 && r.d.order.paid === '已付款', '外帶正常下單');
+  /* 外帶一律當日：用臺灣時間挑一個「現在之後」的時段；若今天的時段都過了，正常下單應被拒絕 */
+  const nowTW = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+  const slots = []; for (let m = 480; m <= 720; m += 15) slots.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+  const later = slots.find(t => t > nowTW);
+  r = await call('/api/orders', { body: { ...base, mode: 'takeaway', time: '09:07' } }); ok(r.s === 400, '外帶時間不在選項內');
+  r = await call('/api/orders', { body: { ...base, mode: 'takeaway', time: '' } }); ok(r.s === 400, '外帶沒選時間');
+  r = await call('/api/orders', { body: { ...base, mode: 'takeaway', time: slots[0], date: tomorrow } });
+  ok(slots[0] > nowTW ? r.s === 201 : r.s === 400, '已經過了的時段被拒絕');
+  if (later) { r = await call('/api/orders', { body: { ...base, mode: 'takeaway', date: '2099-01-01', time: later, pay: 'cash' } }); ok(r.s === 201 && r.d.order.paid === '待現金付款' && r.d.order.date !== '2099-01-01', '外帶只收當日（傳來的日期被忽略），可付現金'); }
+  else ok(true, '（現在已過今天所有外帶時段，略過正常下單項目）');
   r = await call('/api/orders', { body: { ...base, name: '<img src=x onerror=alert(1)>' } }); ok(r.s === 201, 'XSS 字串被當純文字存起來（前端輸出時已 esc）');
   console.log('訂單權限');
   const o1 = (await call('/api/orders', { body: base })).d;

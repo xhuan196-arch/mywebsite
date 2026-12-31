@@ -14,7 +14,8 @@
   <nav class="shop-chips" id="shop-chips" aria-label="快速前往店面"></nav>
   <div class="city-stage" id="city-stage">
     <div class="zoom-box"><button id="z-in" aria-label="放大">＋</button><button id="z-out" aria-label="縮小">－</button><button id="z-reset" aria-label="回全景" title="回全景">⌂</button></div>
-    <a class="stage-cart" id="stage-cart" href="cart.html">🛒 <b id="sc-n">0</b> 件　<b id="sc-t">$0</b></a>
+    <button type="button" class="stage-cart" id="stage-cart" aria-expanded="false" aria-controls="mini-cart">🛒 <b id="sc-n">0</b> 件　<b id="sc-t">$0</b></button>
+    <section class="mini-cart" id="mini-cart" hidden aria-label="購物車"></section>
     <aside class="city-panel" id="city-panel" aria-live="polite">
       <div class="panel-head" id="panel-head"></div>
       <div class="panel-body" id="panel-body"></div>

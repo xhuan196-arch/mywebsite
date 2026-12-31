@@ -152,12 +152,10 @@ function createOrder(b, user) {
     tbl = str(String(b.table || ''), 3);
     if (!/^[1-8]$/.test(tbl)) throw bad('請選擇桌號');
   } else {
-    date = str(b.date, 10); time = str(b.time, 5);
-    const now = taipei();
-    const max = taipei(new Date(Date.now() + 14 * 864e5)).date;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < now.date || date > max) throw bad('取餐日期須在今天起 14 天內');
+    /* 外帶一律限當日取餐：日期由伺服器決定，不接受客戶端傳來的日期 */
+    const now = taipei(); date = now.date; time = str(b.time, 5);
     if (!TIMES.includes(time)) throw bad('請選擇取餐時間');
-    if (date === now.date && time <= now.time) throw bad('取餐時間已經過了，請選擇之後的時段');
+    if (time <= now.time) throw bad('取餐時間已經過了，請選擇今天之後的時段');
   }
   const useCoupon = String(b.coupon || '').toUpperCase() === COUPON.code;
   if (useCoupon && subtotal < COUPON.min) throw bad(`優惠券需消費滿 $${COUPON.min}`);

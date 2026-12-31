@@ -22,20 +22,36 @@ const cityUI = (function () {
     if (isMobile()) return { x: 0, y: 0, w, h: Math.max(150, Math.min(h, window.innerHeight - sheetH() - topbarH() - 8)) };
     return { x: 0, y: 0, w: w - 410, h };
   }
+  /* 購物車內容（地圖上的小購物車與「結帳大樓」窗口共用）：可直接加減數量 */
+  const cartLinesHtml = () => views().map(v => `<div class="mc-row"><div class="mc-name"><strong>${esc(v.name)}</strong>${v.parts.length ? `<small class="muted">${v.parts.map(esc).join(' ＋ ')}</small>` : ''}</div><div class="qty sm"><button type="button" onclick="change('${v.key}',-1)" aria-label="減少一份${esc(v.name)}">−</button><b aria-live="polite">${v.qty}</b><button type="button" onclick="change('${v.key}',1)" aria-label="增加一份${esc(v.name)}">＋</button></div><span class="mc-price">${money(v.total)}</span></div>`).join('');
+  const cartSumHtml = () => `${discount() ? `<div class="line"><span>優惠折抵</span><strong>-${money(discount())}</strong></div>` : ''}<div class="line total"><span>應付金額</span><strong>${money(total())}</strong></div>`;
+  function renderMiniCart() {
+    const box = $('#mini-cart'); if (!box || box.hidden) return;
+    box.innerHTML = `<div class="mc-head"><b>🛒 我的購物車</b><button type="button" class="ph-x" id="mc-close" aria-label="收起購物車">✕</button></div>`
+      + (qty() ? `<div class="mc-list">${cartLinesHtml()}</div>${cartSumHtml()}<div class="mc-act"><a class="btn light" href="cart.html">優惠碼／明細</a><button type="button" class="btn primary" onclick="goCheckout()">結帳 →</button></div>`
+        : '<div class="empty">還沒有餐點，點街上的店面加入吧！</div>');
+    const x = $('#mc-close'); if (x) x.onclick = () => toggleMiniCart(false);
+  }
+  function toggleMiniCart(open) {
+    const box = $('#mini-cart'), btn = $('#stage-cart'); if (!box || !btn) return;
+    const want = open === undefined ? box.hidden : open;
+    box.hidden = !want; btn.setAttribute('aria-expanded', String(want));
+    if (want) renderMiniCart();
+  }
   const miniCard = x => `<div class="mini-card"><img src="${x.img}" alt="${x.name}"><div><h3>${x.name}</h3><p>${x.desc}</p>${infoLine(x)}<span class="price">${money(x.price)}</span></div><button class="add" onclick="add(${x.id})" aria-label="加入${x.name}">＋</button></div>`;
   function bodyHtml(id) {
     if (id === PLAZA.id) return `<p class="panel-hint">滑過或點一個套餐，組成它的店面會在地圖上亮起並出現光帶。</p>${COMBOS.map(c => comboCard(c, { hover: true, scope: 'p' })).join('')}`;
     if (id === CHECKOUT.id) {
       const vs = views();
       return vs.length
-        ? `<div class="mini-lines">${vs.map(v => `<div class="line"><span>${v.name} × ${v.qty}${v.parts.length ? `<br><small class="muted">${v.parts.join(' ＋ ')}</small>` : ''}</span><strong>${money(v.total)}</strong></div>`).join('')}<div class="line"><span>優惠折抵</span><strong>-${money(discount())}</strong></div><div class="line total"><span>應付金額</span><strong>${money(total())}</strong></div></div><button class="btn primary wide" onclick="goCheckout()">前往結帳 →</button><a class="btn light wide" href="cart.html">調整購物車</a>`
+        ? `<div class="mini-lines">${cartLinesHtml()}${cartSumHtml()}</div><button class="btn primary wide" onclick="goCheckout()">前往結帳 →</button><a class="btn light wide" href="cart.html">優惠碼／明細</a>`
         : '<div class="empty">購物車還是空的，先去街上逛逛吧！</div>';
     }
     const items = ITEMS.filter(x => x.cat === id);
     const reco = lastAdded && ITEM(lastAdded) ? recoHtml(ITEM(lastAdded).pair, `吃了「${ITEM(lastAdded).name}」，推薦搭配`) : '';
     return reco + (items.length ? items.map(miniCard).join('') : '<div class="empty">這間店還在準備新菜色。</div>');
   }
-  const footHtml = () => `<div class="cart-bar"><span>🛒 <b id="cb-n">${qty()}</b> 件　<b id="cb-t">${money(total())}</b></span><a class="btn light" href="cart.html">購物車</a><button class="btn primary" onclick="goCheckout()">結帳 →</button></div>`;
+  const footHtml = () => `<div class="cart-bar"><span>🛒 <b id="cb-n">${qty()}</b> 件　<b id="cb-t">${money(total())}</b></span><button type="button" class="btn light" onclick="cityUI.select('checkout')">購物車</button><button class="btn primary" onclick="goCheckout()">結帳 →</button></div>`;
   function render() {
     if (!active) return;
     const f = infoOf(active), st = body.scrollTop;
@@ -66,6 +82,7 @@ const cityUI = (function () {
     const n = $('#sc-n'), t = $('#sc-t'); if (n) n.textContent = qty(); if (t) t.textContent = money(total());
     const a = $('#cb-n'), b = $('#cb-t'); if (a) a.textContent = qty(); if (b) b.textContent = money(total());
     if (active === CHECKOUT.id) render();
+    renderMiniCart();
   }
   function toList(forced) {
     const cv = $('#city-view'), lv = $('#list-view'), btn = $('#btn-list');
@@ -100,11 +117,12 @@ const cityUI = (function () {
     $('#btn-list').onclick = () => toList(false);
     window.addEventListener('keydown', e => { if (e.key === 'Escape' && active) close(); });
     window.addEventListener('resize', () => { if (active) { document.body.classList.toggle('panel-open', isMobile()); map.refreshFocus(); } });
+    const sc = $('#stage-cart'); if (sc) sc.onclick = () => toggleMiniCart();
     cartHooks.push(refreshCartBits); refreshCartBits();
     const q = new URLSearchParams(location.search);
     if (q.get('view') === 'list') toList(false);
     else if (q.get('shop')) { const id = q.get('shop'); if (CATS.some(c => c.id === id) || id === PLAZA.id || id === CHECKOUT.id) setTimeout(() => select(id), 60); }
   }
   onAppReady(init);
-  return { _map: () => map, select, close, toList, afterAdd(id) { lastAdded = id; if (active && active !== PLAZA.id && active !== CHECKOUT.id) render(); } };
+  return { _map: () => map, toggleCart: toggleMiniCart, select, close, toList, afterAdd(id) { lastAdded = id; if (active && active !== PLAZA.id && active !== CHECKOUT.id) render(); } };
 })();

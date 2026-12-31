@@ -214,6 +214,40 @@ function renderCheckoutSummary() {
     if (ME) { const n = $('#name'), p = $('#phone'); if (n && !n.value) n.value = ME.name; if (p && !p.value) p.value = ME.phone || ''; }
   }
 }
+/* 結帳頁：內用與外帶看到不同的欄位 */
+function taipeiNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return p.hour + ':' + p.minute;
+}
+function syncCheckoutMode() {
+  const mode = (document.querySelector('[name=mode]:checked') || {}).value || 'dinein';
+  const din = $('#sec-dinein'), tak = $('#sec-takeaway'); if (!din || !tak) return;
+  din.hidden = mode !== 'dinein'; tak.hidden = mode !== 'takeaway';
+  const service = (document.querySelector('[name=service]:checked') || {}).value || 'table';
+  const cashBlocked = mode === 'dinein' && service === 'table';
+  const cash = document.querySelector('[name=payment][value=cash]');
+  if (cash) {
+    cash.disabled = cashBlocked;
+    const sm = cash.parentElement.querySelector('small');
+    if (sm) sm.textContent = cashBlocked ? '桌邊服務不可使用現金' : mode === 'takeaway' ? '取餐時現場付款' : '櫃台取餐時付款';
+    if (cashBlocked && cash.checked) document.querySelector('[name=payment][value=card]').checked = true;
+  }
+  const note = $('#pay-note');
+  if (note) note.textContent = mode === 'takeaway' ? '外帶僅限當日取餐；選擇現金的話，取餐時現場付款。' : cashBlocked ? '桌邊服務僅限線上付款，餐點完成後會送到你的桌位。' : '櫃台取餐：餐點完成後請至櫃台，可線上付款或現金。';
+  /* 今天已經過了的時段不顯示（以臺灣時間為準） */
+  const sel = $('#time');
+  if (sel) {
+    const now = taipeiNow(); let left = 0;
+    [...sel.options].forEach(o => { if (!/^\d/.test(o.text)) return; const past = o.text <= now; o.hidden = past; o.disabled = past; if (!past) left++; });
+    if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) sel.value = '';
+    const h = $('#time-hint'); if (h) h.textContent = left ? '外帶一律當日取餐。' : '今天的外帶時段（08:00–12:00）已結束，請改選內用，或明天再來。';
+  }
+}
+function initCheckoutMode() {
+  if (!$('#sec-dinein')) return;
+  document.querySelectorAll('[name=mode],[name=service]').forEach(r => r.addEventListener('change', syncCheckoutMode));
+  syncCheckoutMode();
+}
 async function orderSubmit() {
   const val = s => { const e = $(s); return e ? e.value.trim() : ''; };
   const chk = n => { const e = document.querySelector(`[name=${n}]:checked`); return e ? e.value : ''; };
@@ -223,12 +257,12 @@ async function orderSubmit() {
   if (!name || !phone) { alert('請填寫稱呼與電話'); return; }
   if (mode === 'dinein' && service === 'table' && pay === 'cash') { alert('桌邊服務僅限線上付款'); return; }
   if (mode === 'dinein' && !val('#table')) { alert('請選擇桌號'); return; }
-  if (mode === 'takeaway' && (!val('#date') || !val('#time'))) { alert('請選擇預計取餐時間'); return; }
+  if (mode === 'takeaway' && !val('#time')) { alert('請選擇預計取餐時間'); return; }
   if (pay !== 'cash' && !confirm('模擬線上付款成功？按「確定」建立訂單；取消則返回結帳。')) return;
   const btn = $('#btn-submit'); if (btn) btn.disabled = true;
   try {
     const d = await api('api/orders', { method: 'POST', body: {
-      mode, service, pay, name, phone, table: val('#table'), date: val('#date'), time: val('#time'),
+      mode, service, pay, name, phone, table: mode === 'dinein' ? val('#table') : '', service: mode === 'dinein' ? service : '', time: mode === 'takeaway' ? val('#time') : '',
       coupon: discount() > 0 ? 'GOOD50' : '',
       lines: cart.map(l => ({ type: l.type, id: l.id, qty: l.qty, picks: l.picks })) } });
     try { sessionStorage.setItem('bk_last', JSON.stringify({ id: d.id, key: d.key })); } catch (e) {}
@@ -282,7 +316,7 @@ function renderOrder() {
   const tips = ['單據已送進結帳大樓', '廚房開工，現點現做中', '鈴鐺響了，餐點完成！', '已取餐，享用你的早餐 ☀'];
   const wasPaused = $('#order-scene') && $('#order-scene').classList.contains('paused');
   const rows = [['訂單成立時間', new Date(o.created).toLocaleString()], ['付款方式', PAY_NAME[o.pay] || o.pay], ['付款完成時間', o.paymentAt ? new Date(o.paymentAt).toLocaleString() : '尚未完成'], ['訂單完成時間', o.done ? new Date(o.done).toLocaleString() : '尚未完成'],
-    ...(o.mode === 'dinein' ? [['桌號', o.table + ' 號桌'], ['服務方式', o.service === 'table' ? '桌邊服務' : '櫃台取餐']] : [['預計取餐時間', o.date + ' ' + o.time]])];
+    ...(o.mode === 'dinein' ? [['桌號', o.table + ' 號桌'], ['服務方式', o.service === 'table' ? '桌邊服務' : '櫃台取餐']] : [['預計取餐時間', '今天 ' + o.time]])];
   e.innerHTML = `<div style="text-align:center"><div style="font-size:42px" aria-hidden="true">🎉</div><h1 class="page-title">${o.stage >= 3 ? '訂單已完成' : '訂單已成立'}</h1><p class="sub">訂單編號</p><p class="order-no">${esc(o.id)}</p><span class="pill">${esc(o.paid)}</span><p class="muted" style="margin:10px 0 0">請記下編號；用編號加下單電話，隨時能在「查詢訂單」查看進度。</p></div>
   ${orderScene(o.stage)}
   <div class="progress">${labels.map((x, i) => `<div class="step ${i < o.stage ? 'done' : i === o.stage ? 'current' : ''}"><div class="dot">${i < o.stage ? '✓' : i + 1}</div>${x}</div>`).join('')}</div>
@@ -334,7 +368,7 @@ async function renderAccount() {
   } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 function init() {
-  header(); footer(); renderFeatured(); renderStreets(); renderCart(); renderCheckoutSummary();
+  header(); footer(); renderFeatured(); renderStreets(); renderCart(); renderCheckoutSummary(); initCheckoutMode();
   if (!window.CITY_PAGE) renderMenuList();
   if ($('#order-details')) { loadOrder(true); setInterval(() => { if (!document.hidden && ORDER && ORDER.stage < 3) loadOrder(false); }, 6000); }
   renderAccount();
